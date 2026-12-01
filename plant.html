@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Details | AR Plant Explorer</title>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7ef;
+      color: #263b2d;
+    }
+    header {
+      background: white;
+      padding: 20px 7%;
+      display: flex;
+      justify-content: space-between;
+    }
+    a { color: #47734f; text-decoration: none; }
+    main { max-width: 1050px; margin: auto; padding: 35px 20px; }
+    .back { display: inline-block; margin-bottom: 22px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+    .viewer {
+      background: #e7eddf;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    model-viewer {
+      width: 100%;
+      height: 430px;
+      background: transparent;
+    }
+    .details {
+      background: white;
+      border-radius: 20px;
+      padding: 27px;
+    }
+    h1 { font-size: 38px; margin: 5px 0; }
+    .scientific { color: #718071; font-style: italic; }
+    .details p { line-height: 1.7; }
+    .info-section {
+      margin-top: 18px;
+      border-top: 1px solid #e9ece5;
+      padding-top: 12px;
+    }
+    .info-section h3 { margin-bottom: 5px; }
+    button {
+      border: 0;
+      border-radius: 30px;
+      padding: 13px 20px;
+      margin: 8px 5px 0 0;
+      cursor: pointer;
+      font-weight: bold;
+      background: #456b4c;
+      color: white;
+    }
+    button.secondary { background: #e7eddf; color: #34543a; }
+    .ar-note { color: #718071; font-size: 13px; }
+    @media(max-width: 750px) {
+      .layout { grid-template-columns: 1fr; }
+      model-viewer { height: 350px; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>🌿 AR Plant Explorer</strong>
+    <a href="index.html">Home</a>
+  </header>
+
+  <main>
+    <a class="back" href="index.html">← Back to all plants</a>
+
+    <div class="layout">
+      <section>
+        <div class="viewer">
+          <model-viewer id="plantModel"
+            camera-controls
+            auto-rotate
+            shadow-intensity="1"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            alt="Interactive 3D plant model">
+            <button slot="ar-button">View in your space</button>
+          </model-viewer>
+        </div>
+        <p class="ar-note">
+          Putar dan perbesar model dengan jari atau mouse.
+          Gunakan tombol AR jika perangkat dan browser mendukungnya.
+        </p>
+        <button id="arButton">Explore in AR</button>
+        <button class="secondary" id="infoButton">Plant information</button>
+      </section>
+
+      <section class="details" id="plantInfo">
+        <div id="category">BOTANICAL COLLECTION</div>
+        <h1 id="plantName">Loading...</h1>
+        <div class="scientific" id="scientificName"></div>
+        <p id="description"></p>
+
+        <div class="info-section">
+          <h3>Characteristics</h3>
+          <p id="characteristics"></p>
+        </div>
+        <div class="info-section">
+          <h3>Habitat</h3>
+          <p id="habitat"></p>
+        </div>
+        <div class="info-section">
+          <h3>Fun Fact</h3>
+          <p id="funFact"></p>
+        </div>
+        <div class="info-section">
+          <h3>Care Guide</h3>
+          <p id="care"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const plants = {
+      tulip: {
+        name: "Tulip",
+        scientific: "Tulipa spp.",
+        model: "assets/tulip.glb",
+        description: "Tulip merupakan tanaman berbunga yang dikenal karena bentuk kelopaknya yang elegan dan variasi warnanya.",
+        characteristics: "Memiliki bunga berbentuk cangkir dengan enam tepals dan daun memanjang.",
+        habitat: "Berasal dari kawasan Asia Tengah dan banyak dibudidayakan di daerah beriklim sedang.",
+        funFact: "Tulip memiliki banyak varietas dengan warna dan bentuk yang beragam.",
+        care: "Membutuhkan sinar matahari yang cukup, tanah dengan drainase baik, dan penyiraman yang tidak berlebihan."
+      },
+      sunflower: {
+        name: "Sunflower",
+        scientific: "Helianthus annuus",
+        model: "assets/sunflower.glb",
+        description: "Sunflower atau bunga matahari dikenal dengan kepala bunganya yang besar dan warna kuning cerah.",
+        characteristics: "Memiliki kumpulan bunga kecil pada bagian kepala bunga dan batang yang umumnya tegak.",
+        habitat: "Berasal dari Amerika Utara dan tumbuh baik di area terbuka yang mendapat banyak sinar matahari.",
+        funFact: "Kuncup bunga matahari muda dapat menunjukkan gerakan mengikuti arah matahari.",
+        care: "Tempatkan di area dengan sinar matahari langsung dan gunakan tanah yang memiliki drainase baik."
+      },
+      flower: {
+        name: "Flower",
+        scientific: "Flower model collection",
+        model: "assets/flower.glb",
+        description: "Model bunga ini menjadi objek eksplorasi visual untuk mengenali bentuk dan struktur bunga.",
+        characteristics: "Amati bentuk kelopak, bagian tengah, dan struktur tanaman melalui model 3D.",
+        habitat: "Habitat spesifik belum dapat dipastikan hanya dari model 3D.",
+        funFact: "Bunga memiliki struktur yang berperan penting dalam proses reproduksi tumbuhan berbunga.",
+        care: "Panduan perawatan bergantung pada spesies asli tanaman yang direpresentasikan model."
+      },
+      rose: {
+        name: "Rose",
+        scientific: "Rosa spp.",
+        model: "assets/rose.glb",
+        description: "Mawar merupakan tanaman berbunga yang dikenal dengan kelopak berlapis dan beragam warna.",
+        characteristics: "Bunga mawar memiliki banyak kelopak dan beberapa jenis memiliki duri pada batangnya.",
+        habitat: "Banyak dibudidayakan di taman dan perkebunan dengan kondisi iklim yang sesuai.",
+        funFact: "Mawar termasuk genus Rosa yang memiliki banyak spesies dan kultivar.",
+        care: "Membutuhkan sinar matahari cukup, tanah subur dengan drainase baik, dan pemangkasan berkala."
+      },
+      "flower-single": {
+        name: "Flower Single",
+        scientific: "Flower model collection",
+        model: "assets/flower-single.glb",
+        description: "Model bunga tunggal ini dapat digunakan untuk mengeksplorasi bentuk bunga secara lebih dekat.",
+        characteristics: "Perhatikan susunan kelopak dan bagian pusat bunga pada tampilan tiga dimensi.",
+        habitat: "Habitat spesifik belum dapat dipastikan dari model 3D saja.",
+        funFact: "Bentuk dan susunan bunga dapat berbeda-beda pada setiap kelompok tumbuhan.",
+        care: "Perawatan perlu disesuaikan dengan identitas spesies tanaman aslinya."
+      },
+      daisy: {
+        name: "Daisy",
+        scientific: "Bellis perennis",
+        model: "assets/daisy.glb",
+        description: "Daisy adalah bunga yang dikenal dengan bagian tengah berwarna kuning dan kelopak yang tersusun mengelilinginya.",
+        characteristics: "Memiliki kumpulan bunga kecil pada bagian kepala bunga, yang tampak seperti satu bunga.",
+        habitat: "Dapat ditemukan di padang rumput dan area terbuka di wilayah beriklim sedang.",
+        funFact: "Daisy sebenarnya merupakan kumpulan banyak bunga kecil yang membentuk satu kepala bunga.",
+        care: "Tumbuh baik dengan sinar matahari cukup, tanah yang memiliki drainase baik, dan penyiraman teratur."
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get("plant") || "tulip";
+    const plant = plants[key];
+
+    if (!plant) {
+      document.querySelector("main").innerHTML =
+        '<h2>Plant not found</h2><a href="index.html">Return to home</a>';
+    } else {
+      document.title = plant.name + " | AR Plant Explorer";
+      document.getElementById("plantName").textContent = plant.name;
+      document.getElementById("scientificName").textContent = plant.scientific;
+      document.getElementById("description").textContent = plant.description;
+      document.getElementById("characteristics").textContent = plant.characteristics;
+      document.getElementById("habitat").textContent = plant.habitat;
+      document.getElementById("funFact").textContent = plant.funFact;
+      document.getElementById("care").textContent = plant.care;
+      document.getElementById("plantModel").src = plant.model;
+    }
+
+    document.getElementById("arButton").addEventListener("click", () => {
+      const viewer = document.getElementById("plantModel");
+      if (viewer.canActivateAR) {
+        viewer.activateAR();
+      } else {
+        alert("AR belum didukung oleh perangkat atau browser ini. Kamu tetap bisa melihat dan memutar model 3D di halaman ini.");
+      }
+    });
+
+    document.getElementById("infoButton").addEventListener("click", () => {
+      document.getElementById("plantInfo").scrollIntoView({
+        behavior: "smooth"
+      });
+    });
+  </script>
+</body>
+</html>
